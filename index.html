@@ -140,6 +140,42 @@
         update();
       }
 
+      // ---------- Non-fatal runtime errors go to the console, never to a blocking dialog ----------
+      // Safari raises errors Chrome swallows (refused pointer-lock / fullscreen / audio promises); Unity's loader
+      // would otherwise show them with alert() on startup.
+      var gameReady = false;
+      window.alert = function (message) { console.warn("[VDT] " + message); };
+      window.addEventListener("unhandledrejection", function (e) {
+        console.warn("[VDT] unhandled rejection:", e.reason);
+        e.preventDefault();
+      });
+      function guardPromise(target, name) {
+        var original = target && target[name];
+        if (typeof original !== "function") return;
+        target[name] = function () {
+          try {
+            var result = original.apply(this, arguments);
+            if (result && typeof result.catch === "function") {
+              result.catch(function (e) { console.warn("[VDT] " + name + " refused:", e); });
+            }
+            return result;
+          } catch (e) {
+            console.warn("[VDT] " + name + " failed:", e);
+          }
+        };
+      }
+      guardPromise(canvas, "requestPointerLock");
+      guardPromise(document, "exitPointerLock");
+      function handleUnityError(message) {
+        console.warn("[VDT] Unity runtime error:", message);
+        if (/out of memory|could not allocate|Invalid (array buffer|typed array) length/i.test(String(message))) {
+          unityShowBanner("Trình duyệt không đủ bộ nhớ để chạy trò chơi. Hãy đóng bớt tab rồi tải lại trang.", "error");
+        } else if (!gameReady) {
+          statusEl.textContent = "Có lỗi khi khởi động (xem Console). Nếu game không chạy, hãy tải lại trang.";
+        }
+        return true; // handled: the loader must not alert()
+      }
+
       var buildUrl = "Build";
       var loaderUrl = buildUrl + "/WebGL_Deploy.loader.js";
       var config = {
@@ -153,6 +189,7 @@
         productName: "Vòng Dâu Tằm",
         productVersion: "1.0",
         showBanner: unityShowBanner,
+        errorHandler: handleUnityError,
       };
 
       if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
@@ -169,11 +206,14 @@
           percent.textContent = p + "%";
           if (progress >= 0.9) statusEl.firstChild.textContent = "Đang khởi động đặc khu… ";
         }).then(function (unityInstance) {
+          gameReady = true;
           barFill.style.width = "100%";
           loading.classList.add("hidden");
           setTimeout(function () { loading.style.display = "none"; }, 900);
           fullscreenBtn.disabled = false;
-          fullscreenBtn.onclick = function () { unityInstance.SetFullscreen(1); };
+          fullscreenBtn.onclick = function () {
+            try { unityInstance.SetFullscreen(1); } catch (e) { console.warn("[VDT] fullscreen:", e); }
+          };
           canvas.focus();
         }).catch(function (message) {
           statusEl.textContent = "Không thể tải trò chơi: " + message;
