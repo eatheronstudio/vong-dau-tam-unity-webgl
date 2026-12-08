@@ -24,8 +24,10 @@ Một đêm mưa bão tại đặc khu lừa đảo Bavet (Campuchia). Quang b�
 | C | Cúi người, núp sau thùng hàng |
 | F | Bật / tắt đèn pin |
 | E | Tương tác / tiếp tục hội thoại |
+| Tab / I | Mở túi đồ: xem lại giấy tờ, vật phẩm, nhiệm vụ |
+| L | Xem lại lời thoại |
 | 1 – 9 | Chọn lựa chọn trong hội thoại |
-| Q | Đóng màn soi vật chứng / tủ cầu dao |
+| Q | Đóng túi đồ / màn soi vật chứng / tủ cầu dao |
 | Esc / P | Tạm dừng |
 
 Trên trình duyệt, phím Esc dùng để nhả con trỏ chuột, nên P là phím tạm dừng dự phòng. Click vào màn hình để khóa chuột lại. Nên dùng Chrome, Edge hoặc Firefox bản mới trên máy tính có bàn phím và chuột, và đeo tai nghe.
